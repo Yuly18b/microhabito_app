@@ -1,0 +1,772 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mi Racha Semanal — Microhábito</title>
+  <style>
+    :root {
+      --bg-1: #f5efff;
+      --bg-2: #ede2ff;
+      --bg-3: #fce7f3;
+      --card: rgba(255, 255, 255, 0.88);
+      --card-solid: #ffffff;
+      --text: #271b3d;
+      --muted: #675882;
+      --lila-100: #f3e8ff;
+      --lila-200: #e9d5ff;
+      --lila-300: #d8b4fe;
+      --lila-500: #9333ea;
+      --lila-600: #7e22ce;
+      --lila-700: #6b21a8;
+      --magenta: #db2777;
+      --yes-bg: #dcfce7;
+      --yes-border: #22c55e;
+      --yes-text: #166534;
+      --no-bg: #ffe4e6;
+      --no-border: #f43f5e;
+      --no-text: #9f1239;
+      --shadow: 0 18px 40px -15px rgba(107, 33, 168, 0.22);
+      --radius: 20px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+      color: var(--text);
+      min-height: 100vh;
+      padding: 28px 16px 56px;
+      background:
+        radial-gradient(circle at 12% 10%, rgba(192, 132, 252, 0.28), transparent 42%),
+        radial-gradient(circle at 88% 15%, rgba(244, 114, 182, 0.22), transparent 40%),
+        radial-gradient(circle at 50% 95%, rgba(139, 92, 246, 0.18), transparent 45%),
+        linear-gradient(145deg, var(--bg-1), var(--bg-2), var(--bg-3));
+      overflow-x: hidden;
+    }
+
+    /* Burbujas decorativas animadas */
+    .orb {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(55px);
+      pointer-events: none;
+      z-index: 0;
+      animation: floatOrb 9s ease-in-out infinite alternate;
+    }
+    .orb-1 {
+      width: 240px;
+      height: 240px;
+      background: rgba(168, 85, 247, 0.24);
+      top: -50px;
+      left: -40px;
+    }
+    .orb-2 {
+      width: 280px;
+      height: 280px;
+      background: rgba(217, 70, 239, 0.18);
+      bottom: -70px;
+      right: -50px;
+      animation-delay: 2s;
+    }
+
+    @keyframes floatOrb {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(18px, 24px) scale(1.08); }
+    }
+
+    .container {
+      position: relative;
+      z-index: 1;
+      max-width: 900px;
+      margin: 0 auto;
+    }
+
+    /* Encabezado principal */
+    .hero {
+      background: linear-gradient(135deg, #7e22ce 0%, #9333ea 52%, #c026d3 100%);
+      color: #fff;
+      border-radius: 26px;
+      padding: 28px 26px;
+      box-shadow: 0 20px 45px -15px rgba(126, 34, 206, 0.45);
+      margin-bottom: 18px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero::after {
+      content: "✦";
+      position: absolute;
+      right: 24px;
+      top: 14px;
+      font-size: 3.2rem;
+      opacity: 0.16;
+      animation: pulseStar 3s ease-in-out infinite;
+    }
+
+    @keyframes pulseStar {
+      0%, 100% { transform: scale(1) rotate(0deg); opacity: 0.16; }
+      50% { transform: scale(1.15) rotate(12deg); opacity: 0.28; }
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.18);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      padding: 5px 13px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      letter-spacing: 0.3px;
+      margin-bottom: 12px;
+    }
+
+    .hero h1 {
+      font-size: clamp(1.6rem, 3.5vw, 2.25rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin-bottom: 16px;
+    }
+
+    .habit-box {
+      background: rgba(255, 255, 255, 0.15);
+      border: 1.5px solid rgba(255, 255, 255, 0.35);
+      border-radius: 16px;
+      padding: 12px 16px;
+      transition: transform 0.2s ease, background 0.2s ease;
+    }
+
+    .habit-box:focus-within {
+      background: rgba(255, 255, 255, 0.24);
+      transform: translateY(-1px);
+      box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.18);
+    }
+
+    .habit-label {
+      display: block;
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      font-weight: 700;
+      opacity: 0.92;
+      margin-bottom: 4px;
+    }
+
+    .habit-input {
+      width: 100%;
+      border: none;
+      background: transparent;
+      color: #ffffff;
+      font-size: clamp(1.02rem, 2.2vw, 1.25rem);
+      font-weight: 700;
+      outline: none;
+    }
+
+    .habit-input::placeholder {
+      color: rgba(255, 255, 255, 0.7);
+    }
+
+    /* Barra de métricas y progreso */
+    .stats-card {
+      background: var(--card);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(216, 180, 254, 0.65);
+      border-radius: var(--radius);
+      padding: 18px 22px;
+      box-shadow: var(--shadow);
+      margin-bottom: 18px;
+    }
+
+    .stats-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .pill {
+      background: var(--lila-100);
+      border: 1px solid var(--lila-200);
+      color: var(--lila-700);
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .pill.streak {
+      background: linear-gradient(135deg, #f3e8ff, #fce7f3);
+      border-color: #e879f9;
+      color: #86198f;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 12px;
+      background: var(--lila-100);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid var(--lila-200);
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #a855f7, #9333ea, #ec4899);
+      border-radius: 999px;
+      transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .status-msg {
+      margin-top: 10px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--lila-700);
+      min-height: 20px;
+    }
+
+    /* Botones de acción rápida */
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 14px;
+      padding: 10px 16px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: transform 0.15s ease, box-shadow 0.2s ease, background 0.2s ease;
+    }
+
+    .btn:hover {
+      transform: translateY(-2px);
+    }
+
+    .btn:active {
+      transform: translateY(0);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #8b5cf6, #7e22ce);
+      color: #fff;
+      box-shadow: 0 8px 20px -6px rgba(126, 34, 206, 0.5);
+    }
+
+    .btn-soft {
+      background: var(--card-solid);
+      color: var(--lila-700);
+      border: 1.5px solid var(--lila-200);
+      box-shadow: 0 4px 12px -4px rgba(126, 34, 206, 0.15);
+    }
+
+    .btn-soft:hover {
+      background: var(--lila-100);
+    }
+
+    /* Lista de días Viernes a Jueves */
+    .days-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .day-card {
+      background: var(--card);
+      backdrop-filter: blur(10px);
+      border: 1.5px solid rgba(216, 180, 254, 0.7);
+      border-radius: var(--radius);
+      padding: 14px 18px;
+      display: grid;
+      grid-template-columns: 130px 1fr auto;
+      align-items: center;
+      gap: 14px;
+      box-shadow: 0 10px 24px -14px rgba(107, 33, 168, 0.22);
+      transition: transform 0.18s ease, border-color 0.2s ease, background 0.25s ease;
+    }
+
+    .day-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--lila-300);
+    }
+
+    .day-card.is-yes {
+      background: linear-gradient(135deg, rgba(240, 253, 244, 0.96), rgba(220, 252, 231, 0.9));
+      border-color: #4ade80;
+    }
+
+    .day-card.is-no {
+      background: linear-gradient(135deg, rgba(255, 241, 242, 0.96), rgba(255, 228, 230, 0.88));
+      border-color: #fb7185;
+    }
+
+    .day-name {
+      font-weight: 800;
+      font-size: 1.05rem;
+      color: var(--lila-700);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .day-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #c084fc;
+      flex-shrink: 0;
+    }
+
+    .day-card.is-yes .day-dot {
+      background: #22c55e;
+      box-shadow: 0 0 0 4px rgba(34, 197, 94, 0.2);
+    }
+
+    .day-card.is-no .day-dot {
+      background: #f43f5e;
+      box-shadow: 0 0 0 4px rgba(244, 63, 94, 0.2);
+    }
+
+    .task-input {
+      width: 100%;
+      border: 1.5px solid #e9d5ff;
+      background: rgba(255, 255, 255, 0.85);
+      border-radius: 12px;
+      padding: 10px 13px;
+      font-size: 0.96rem;
+      color: var(--text);
+      transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+    }
+
+    .task-input:focus {
+      outline: none;
+      background: #fff;
+      border-color: var(--lila-500);
+      box-shadow: 0 0 0 3px rgba(147, 51, 234, 0.16);
+    }
+
+    .checks {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .check-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 9px 14px;
+      border-radius: 12px;
+      border: 2px solid #d8b4fe;
+      background: #ffffff;
+      color: var(--muted);
+      font-weight: 800;
+      font-size: 0.9rem;
+      cursor: pointer;
+      user-select: none;
+      transition: all 0.16s ease;
+    }
+
+    .check-btn:hover {
+      transform: scale(1.04);
+    }
+
+    .check-btn .box {
+      width: 18px;
+      height: 18px;
+      border-radius: 5px;
+      border: 2px solid #c084fc;
+      display: grid;
+      place-items: center;
+      font-size: 0.78rem;
+      background: #faf5ff;
+    }
+
+    .check-btn.yes.active {
+      background: var(--yes-bg);
+      border-color: var(--yes-border);
+      color: var(--yes-text);
+      box-shadow: 0 6px 14px -6px rgba(34, 197, 94, 0.55);
+    }
+
+    .check-btn.yes.active .box {
+      background: var(--yes-border);
+      border-color: var(--yes-border);
+      color: #fff;
+    }
+
+    .check-btn.no.active {
+      background: var(--no-bg);
+      border-color: var(--no-border);
+      color: var(--no-text);
+      box-shadow: 0 6px 14px -6px rgba(244, 63, 94, 0.5);
+    }
+
+    .check-btn.no.active .box {
+      background: var(--no-border);
+      border-color: var(--no-border);
+      color: #fff;
+    }
+
+    /* Destellos al marcar Sí */
+    .sparkle {
+      position: fixed;
+      pointer-events: none;
+      font-size: 1.2rem;
+      z-index: 999;
+      animation: popSparkle 0.85s ease-out forwards;
+    }
+
+    @keyframes popSparkle {
+      0% {
+        opacity: 1;
+        transform: translate(0, 0) scale(0.5) rotate(0deg);
+      }
+      100% {
+        opacity: 0;
+        transform: translate(var(--dx, 0px), var(--dy, -55px)) scale(1.35) rotate(45deg);
+      }
+    }
+
+    .footer-note {
+      text-align: center;
+      margin-top: 22px;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    /* Responsivo */
+    @media (max-width: 700px) {
+      .day-card {
+        grid-template-columns: 1fr;
+        gap: 10px;
+      }
+      .checks {
+        justify-content: flex-start;
+      }
+      .check-btn {
+        flex: 1;
+        justify-content: center;
+      }
+    }
+
+    /* Impresión / PDF */
+    @media print {
+      body {
+        background: #fff !important;
+        padding: 0;
+      }
+      .orb, .toolbar, .footer-note {
+        display: none !important;
+      }
+      .hero {
+        box-shadow: none;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      .day-card, .stats-card {
+        box-shadow: none;
+        break-inside: avoid;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      .check-btn, .check-btn .box, .progress-fill, .pill {
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+
+  <main class="container">
+    <section class="hero">
+      <div class="badge">✨ Seguimiento de Viernes a Jueves</div>
+      <h1>Mi Racha Semanal</h1>
+      <div class="habit-box">
+        <label for="habitInput" class="habit-label">Microhábito (haz clic para editar)</label>
+        <input
+          id="habitInput"
+          class="habit-input"
+          type="text"
+          value="15 minutos diarios a practicar pronunciación en inglés"
+          placeholder="Escribe aquí tu microhábito..."
+        />
+      </div>
+    </section>
+
+    <section class="stats-card">
+      <div class="stats-top">
+        <div class="pills">
+          <span class="pill" id="completedPill">✓ 0 / 7 días cumplidos</span>
+          <span class="pill streak" id="streakPill">🔥 Racha: 0 días</span>
+        </div>
+        <span id="percentText" style="font-weight: 800; color: var(--lila-700);">0%</span>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" id="progressBar"></div>
+      </div>
+      <p class="status-msg" id="statusMsg">¡Hoy es un gran día para empezar tu racha de viernes a jueves!</p>
+    </section>
+
+    <div class="toolbar">
+      <button type="button" class="btn btn-primary" id="copyFridayBtn">
+        📋 Copiar acción del Viernes a todos los días
+      </button>
+      <button type="button" class="btn btn-soft" id="clearChecksBtn">
+        ↺ Limpiar casillas
+      </button>
+      <button type="button" class="btn btn-soft" id="printBtn">
+        🖨️ Imprimir / Guardar PDF
+      </button>
+    </div>
+
+    <section class="days-list" id="daysList"></section>
+
+    <p class="footer-note">
+      Tus textos y casillas se guardan automáticamente en este navegador. Haz clic en <strong>Sí</strong> o <strong>No</strong> para marcar (un segundo clic deja la casilla en blanco).
+    </p>
+  </main>
+
+  <script>
+    const STORAGE_KEY = "microhabito_lila_vie_jue_v1";
+
+    const DAYS = [
+      { id: "viernes", label: "Viernes", defaultTask: "5 min escuchando + 10 min repitiendo en voz alta" },
+      { id: "sabado", label: "Sábado", defaultTask: "15 min practicando sonidos difíciles o shadowing" },
+      { id: "domingo", label: "Domingo", defaultTask: "15 min leyendo un párrafo corto en voz alta y grabándome" },
+      { id: "lunes", label: "Lunes", defaultTask: "15 min practicando vocabulario clave en frases" },
+      { id: "martes", label: "Martes", defaultTask: "15 min repitiendo diálogos o expresiones cotidianas" },
+      { id: "miercoles", label: "Miércoles", defaultTask: "15 min hablando en voz alta sobre mi día" },
+      { id: "jueves", label: "Jueves", defaultTask: "15 min repasando lo aprendido en la semana" }
+    ];
+
+    const DEFAULT_HABIT = "15 minutos diarios a practicar pronunciación en inglés";
+
+    function getInitialState() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          return {
+            habit: typeof parsed.habit === "string" ? parsed.habit : DEFAULT_HABIT,
+            days: DAYS.map((d) => {
+              const found = parsed.days && parsed.days[d.id];
+              return {
+                task: found && typeof found.task === "string" ? found.task : d.defaultTask,
+                status: found && (found.status === "yes" || found.status === "no") ? found.status : null
+              };
+            })
+          };
+        }
+      } catch (e) {
+        console.warn("No se pudo leer el almacenamiento local:", e);
+      }
+
+      return {
+        habit: DEFAULT_HABIT,
+        days: DAYS.map((d) => ({
+          task: d.defaultTask,
+          status: null
+        }))
+      };
+    }
+
+    let state = getInitialState();
+
+    const habitInput = document.getElementById("habitInput");
+    const daysList = document.getElementById("daysList");
+    const completedPill = document.getElementById("completedPill");
+    const streakPill = document.getElementById("streakPill");
+    const percentText = document.getElementById("percentText");
+    const progressBar = document.getElementById("progressBar");
+    const statusMsg = document.getElementById("statusMsg");
+
+    function saveState() {
+      const payload = {
+        habit: state.habit,
+        days: {}
+      };
+      DAYS.forEach((d, idx) => {
+        payload.days[d.id] = state.days[idx];
+      });
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+      } catch (e) {
+        console.warn("No se pudo guardar en el almacenamiento local:", e);
+      }
+    }
+
+    function spawnSparkles(x, y) {
+      const symbols = ["✨", "💜", "✦", "🌸"];
+      for (let i = 0; i < 6; i++) {
+        const el = document.createElement("span");
+        el.className = "sparkle";
+        el.textContent = symbols[i % symbols.length];
+        const angle = (Math.PI * 2 * i) / 6;
+        const dx = Math.cos(angle) * 48 + "px";
+        const dy = Math.sin(angle) * 48 - 28 + "px";
+        el.style.left = x + "px";
+        el.style.top = y + "px";
+        el.style.setProperty("--dx", dx);
+        el.style.setProperty("--dy", dy);
+        document.body.appendChild(el);
+        setTimeout(() => el.remove(), 880);
+      }
+    }
+
+    function updateStats() {
+      const yesCount = state.days.filter((d) => d.status === "yes").length;
+      const pct = Math.round((yesCount / DAYS.length) * 100);
+
+      // Racha consecutiva desde el primer día marcado como "yes"
+      let streak = 0;
+      for (const item of state.days) {
+        if (item.status === "yes") {
+          streak++;
+        } else {
+          break;
+        }
+      }
+
+      completedPill.textContent = `✓ ${yesCount} / ${DAYS.length} días cumplidos`;
+      streakPill.textContent = `🔥 Racha inicial: ${streak} ${streak === 1 ? "día" : "días"}`;
+      percentText.textContent = `${pct}%`;
+      progressBar.style.width = `${pct}%`;
+
+      if (yesCount === 0) {
+        statusMsg.textContent = "¡Hoy es un gran día para empezar tu racha de viernes a jueves!";
+      } else if (yesCount < 4) {
+        statusMsg.textContent = "¡Excelente inicio! Cada pequeño avance suma.";
+      } else if (yesCount < 7) {
+        statusMsg.textContent = "¡Vas con muy buen ritmo! Ya pasaste la mitad del camino.";
+      } else {
+        statusMsg.textContent = "🎉 ¡Semana completada de viernes a jueves! Increíble constancia.";
+      }
+    }
+
+    function render() {
+      habitInput.value = state.habit;
+      daysList.innerHTML = "";
+
+      DAYS.forEach((day, idx) => {
+        const item = state.days[idx];
+        const card = document.createElement("article");
+        card.className = "day-card";
+        if (item.status === "yes") card.classList.add("is-yes");
+        if (item.status === "no") card.classList.add("is-no");
+
+        const dayLabel = document.createElement("div");
+        dayLabel.className = "day-name";
+        dayLabel.innerHTML = `<span class="day-dot"></span><span>${day.label}</span>`;
+
+        const input = document.createElement("input");
+        input.type = "text";
+        input.className = "task-input";
+        input.value = item.task;
+        input.placeholder = `¿Qué harás el ${day.label}?`;
+        input.setAttribute("aria-label", `Actividad para el ${day.label}`);
+        input.addEventListener("input", (e) => {
+          state.days[idx].task = e.target.value;
+          saveState();
+        });
+
+        const checks = document.createElement("div");
+        checks.className = "checks";
+
+        const yesBtn = document.createElement("button");
+        yesBtn.type = "button";
+        yesBtn.className = `check-btn yes ${item.status === "yes" ? "active" : ""}`;
+        yesBtn.setAttribute("aria-pressed", item.status === "yes");
+        yesBtn.innerHTML = `<span class="box">${item.status === "yes" ? "✓" : ""}</span><span>Sí</span>`;
+        yesBtn.addEventListener("click", (e) => {
+          const wasYes = state.days[idx].status === "yes";
+          state.days[idx].status = wasYes ? null : "yes";
+          if (!wasYes) {
+            spawnSparkles(e.clientX, e.clientY);
+          }
+          saveState();
+          render();
+        });
+
+        const noBtn = document.createElement("button");
+        noBtn.type = "button";
+        noBtn.className = `check-btn no ${item.status === "no" ? "active" : ""}`;
+        noBtn.setAttribute("aria-pressed", item.status === "no");
+        noBtn.innerHTML = `<span class="box">${item.status === "no" ? "✕" : ""}</span><span>No</span>`;
+        noBtn.addEventListener("click", () => {
+          state.days[idx].status = state.days[idx].status === "no" ? null : "no";
+          saveState();
+          render();
+        });
+
+        checks.appendChild(yesBtn);
+        checks.appendChild(noBtn);
+
+        card.appendChild(dayLabel);
+        card.appendChild(input);
+        card.appendChild(checks);
+        daysList.appendChild(card);
+      });
+
+      updateStats();
+    }
+
+    habitInput.addEventListener("input", (e) => {
+      state.habit = e.target.value;
+      saveState();
+    });
+
+    document.getElementById("copyFridayBtn").addEventListener("click", () => {
+      const fridayTask = state.days[0].task;
+      state.days.forEach((d, idx) => {
+        if (idx > 0) d.task = fridayTask;
+      });
+      saveState();
+      render();
+      statusMsg.textContent = "📋 Se copió la acción del Viernes a todos los demás días.";
+    });
+
+    document.getElementById("clearChecksBtn").addEventListener("click", () => {
+      state.days.forEach((d) => {
+        d.status = null;
+      });
+      saveState();
+      render();
+    });
+
+    document.getElementById("printBtn").addEventListener("click", () => {
+      window.print();
+    });
+
+    render();
+  </script>
+</body>
+</html>
